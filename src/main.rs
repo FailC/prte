@@ -100,7 +100,8 @@ impl eframe::App for App {
                 ui.add_space(ui.available_width() / 2.0 - 40.0);
 
                 if ui.button("download").clicked() {
-                    self.status_msg = "waiting".to_string();
+
+                    self.status_msg = "downloading...".to_string();
                     self.show_info = true;
 
                     config.link = self.link.clone();
@@ -114,7 +115,6 @@ impl eframe::App for App {
 
 
             if self.show_info {
-                self.status_msg = "downloading...".to_string();
                 let received = self.receiver.try_recv();
                 // dbg!(&received);
                 match received {
@@ -158,18 +158,17 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
         if config.is_mp3 {
             // extract audio needs ffmpeg installed
             yt_dlp.arg("-x");
-            // yt_dlp.arg("--audio-format");
-            // yt_dlp.arg("mp3");
-            yt_dlp.arg("-t");
+            yt_dlp.arg("--audio-format");
             yt_dlp.arg("mp3");
-            yt_dlp.arg("--audio-quality");
-            yt_dlp.arg("0");
-        }
-        else {
+            // yt_dlp.arg("-t");
+            // yt_dlp.arg("mp3");
+            // yt_dlp.arg("--audio-quality");
+            // yt_dlp.arg("0");
+        } else {
             yt_dlp.arg("-t");
             yt_dlp.arg("mp4");
         }
-        if config.no_playlist {
+        if !config.no_playlist {
             yt_dlp.arg("--no-playlist");
         }
         // run the actual command
