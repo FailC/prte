@@ -1,5 +1,8 @@
 ## VERY simple graphical user interface for yt-dlp
 
+
+![prte ui](/prte_ui.png)
+
 ### windows:
 
 download yt-dlp and make sure the exe is in your path
