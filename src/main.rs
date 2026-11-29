@@ -1,7 +1,7 @@
 #![allow(unused_imports)]
 #![allow(unused_variables)]
 #![allow(dead_code)]
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release, doesnt really work
 
 extern crate dirs;
 
@@ -31,7 +31,7 @@ fn main() -> eframe::Result {
 struct App {
     link: String,
     is_mp3: bool,
-    no_playlist: bool,
+    playlist: bool,
     show_info: bool,
     info_text: String,
     path: PathBuf,
@@ -44,13 +44,13 @@ struct App {
 struct Config {
     link: String,
     is_mp3: bool,
-    no_playlist: bool,
+    playlist: bool,
     path: PathBuf,
 }
 
 impl Config {
     fn new() -> Self {
-        Config {link: String::new(), is_mp3: true, no_playlist: false, path: PathBuf::new()}
+        Config {link: String::new(), is_mp3: true, playlist: false, path: PathBuf::new()}
     }
 }
 
@@ -61,10 +61,9 @@ impl Default for App {
         Self {
             link: String::new(),
             is_mp3: true,
-            no_playlist: false,
+            playlist: false,
             show_info: false,
             info_text: String::new(),
-            // path: PathBuf::new(),
             path,
             status_msg: String::new(),
             sender,
@@ -86,14 +85,12 @@ impl eframe::App for App {
             });
 
             ui.add_space(10.0);
-            // ui.separator();
 
             let mut config = Config::new();
 
             ui.checkbox(&mut self.is_mp3, "only audio");
-            ui.checkbox(&mut self.no_playlist, "playlist");
+            ui.checkbox(&mut self.playlist, "playlist");
 
-            // ui.separator();
 
             ui.add_space(10.0);
 
@@ -107,7 +104,7 @@ impl eframe::App for App {
 
                     config.link = self.link.clone();
                     config.is_mp3 = self.is_mp3;
-                    config.no_playlist = self.no_playlist;
+                    config.playlist = self.playlist;
                     config.path = self.path.clone();
 
                     download(config, self.sender.clone(), ui.ctx().clone());
@@ -153,9 +150,6 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
         // simulate
         // yt_dlp.arg("-s");
 
-        // qiuet mode
-        // yt_dlp.arg("-q");
-
         if config.is_mp3 {
             // extract audio needs ffmpeg installed
             yt_dlp.arg("-x");
@@ -169,7 +163,7 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
             yt_dlp.arg("-t");
             yt_dlp.arg("mp4");
         }
-        if !config.no_playlist {
+        if !config.playlist {
             yt_dlp.arg("--no-playlist");
         }
         // run the actual command
@@ -178,14 +172,6 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
         let code = status.code().unwrap_or(-1);
         sender.send(code).ok();
 
-        // debug
-        // eprintln!("yt-dlp finished");
-        // if let Ok(sender) = sender.send(status) {
-        //     println!("success sending");
-        // }
-        // else {
-        //     eprintln!("sending failed");
-        // }
         ctx.request_repaint();
     });
 }
