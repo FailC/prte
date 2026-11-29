@@ -64,7 +64,8 @@ impl Default for App {
             no_playlist: false,
             show_info: false,
             info_text: String::new(),
-            path: PathBuf::new(),
+            // path: PathBuf::new(),
+            path,
             status_msg: String::new(),
             sender,
             receiver,
@@ -150,7 +151,7 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
               .arg("--windows-filenames");
 
         // simulate
-        yt_dlp.arg("-s");
+        // yt_dlp.arg("-s");
 
         // qiuet mode
         // yt_dlp.arg("-q");
