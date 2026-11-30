@@ -3,7 +3,7 @@
 
 ![prte ui](/prte_ui.png)
 
-### windows:
+### Windows:
 
 download yt-dlp and make sure the exe is in your path
 
@@ -15,3 +15,10 @@ you can get both with winget
 ### Linux/GNU
 
 just use yt-dlp 
+
+### building from source
+```
+git clone https://github.com/FailC/prte.git
+cd prte-rs
+cargo build --release
+```
