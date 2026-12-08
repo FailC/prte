@@ -5,12 +5,12 @@
 
 extern crate dirs;
 
-use std::process::{Command, ExitStatus};
 use std::path::PathBuf;
-use std::thread::{self, JoinHandle};
-use std::sync::mpsc::{Receiver, channel};
+use std::process::{Command, ExitStatus};
 use std::sync::mpsc::Sender;
 use std::sync::mpsc::TryRecvError;
+use std::sync::mpsc::{Receiver, channel};
+use std::thread::{self, JoinHandle};
 
 use eframe::egui;
 
@@ -19,13 +19,7 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default().with_inner_size([320.0, 240.0]),
         ..Default::default()
     };
-    eframe::run_native(
-        "prte",
-        options,
-        Box::new(|cc| {
-            Ok(Box::<App>::default())
-        }),
-    )
+    eframe::run_native("prte", options, Box::new(|cc| Ok(Box::<App>::default())))
 }
 
 struct App {
@@ -50,14 +44,27 @@ struct Config {
 
 impl Config {
     fn new() -> Self {
-        Config {link: String::new(), is_mp3: true, playlist: false, path: PathBuf::new()}
+        Config {
+            link: String::new(),
+            is_mp3: true,
+            playlist: false,
+            path: PathBuf::new(),
+        }
     }
 }
 
 impl Default for App {
     fn default() -> Self {
         let (sender, receiver) = channel();
-        let path = dirs::audio_dir().expect("can't find music folder");
+
+        let path = match dirs::audio_dir() {
+            Some(path) => path,
+            None => {
+                eprintln!("WARNING: music directory not found, using home directory");
+                dirs::home_dir().expect("ERROR: home directory not found")
+            }
+        };
+
         Self {
             link: String::new(),
             is_mp3: true,
@@ -91,14 +98,12 @@ impl eframe::App for App {
             ui.checkbox(&mut self.is_mp3, "only audio");
             ui.checkbox(&mut self.playlist, "playlist");
 
-
             ui.add_space(10.0);
 
             ui.horizontal(|ui| {
                 ui.add_space(ui.available_width() / 2.0 - 40.0);
 
                 if ui.button("download").clicked() {
-
                     self.status_msg = "downloading...".to_string();
                     self.show_info = true;
 
@@ -110,7 +115,6 @@ impl eframe::App for App {
                     download(config, self.sender.clone(), ui.ctx().clone());
                 }
             });
-
 
             if self.show_info {
                 let received = self.receiver.try_recv();
@@ -138,14 +142,14 @@ impl eframe::App for App {
 }
 
 fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
-
-    let handler = thread::spawn(move  || {
+    let handler = thread::spawn(move || {
         let mut yt_dlp = Command::new("yt-dlp");
 
-        yt_dlp.arg(config.link)
-              .arg("--path")
-              .arg(config.path)
-              .arg("--windows-filenames");
+        yt_dlp
+            .arg(config.link)
+            .arg("--path")
+            .arg(config.path)
+            .arg("--windows-filenames");
 
         // simulate
         // yt_dlp.arg("-s");
@@ -175,5 +179,3 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
         ctx.request_repaint();
     });
 }
-
-
