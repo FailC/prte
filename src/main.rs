@@ -1,16 +1,16 @@
-#![allow(unused_imports)]
-#![allow(unused_variables)]
-#![allow(dead_code)]
+// #![allow(unused_imports)]
+// #![allow(unused_variables)]
+// #![allow(dead_code)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release, doesnt really work
 
 extern crate dirs;
 
 use std::path::PathBuf;
-use std::process::{Command, ExitStatus};
+use std::process::Command;
 use std::sync::mpsc::Sender;
 use std::sync::mpsc::TryRecvError;
 use std::sync::mpsc::{Receiver, channel};
-use std::thread::{self, JoinHandle};
+use std::thread::{self};
 
 use eframe::egui;
 
@@ -19,7 +19,7 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default().with_inner_size([320.0, 240.0]),
         ..Default::default()
     };
-    eframe::run_native("prte", options, Box::new(|cc| Ok(Box::<App>::default())))
+    eframe::run_native("prte", options, Box::new(|_cc| Ok(Box::<App>::default())))
 }
 
 struct App {
@@ -27,12 +27,10 @@ struct App {
     is_mp3: bool,
     playlist: bool,
     show_info: bool,
-    info_text: String,
     path: PathBuf,
     sender: Sender<i32>,
     receiver: Receiver<i32>,
     status_msg: String,
-    number: i32,
 }
 
 struct Config {
@@ -70,12 +68,10 @@ impl Default for App {
             is_mp3: true,
             playlist: false,
             show_info: false,
-            info_text: String::new(),
             path,
             status_msg: String::new(),
             sender,
             receiver,
-            number: 0,
         }
     }
 }
@@ -142,7 +138,7 @@ impl eframe::App for App {
 }
 
 fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
-    let handler = thread::spawn(move || {
+    thread::spawn(move || {
         let mut yt_dlp = Command::new("yt-dlp");
 
         yt_dlp
