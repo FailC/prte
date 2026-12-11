@@ -12,6 +12,7 @@ use std::sync::mpsc::TryRecvError;
 use std::sync::mpsc::{Receiver, channel};
 use std::thread::{self};
 
+use arboard::Clipboard;
 use eframe::egui;
 
 fn main() -> eframe::Result {
@@ -31,6 +32,7 @@ struct App {
     sender: Sender<i32>,
     receiver: Receiver<i32>,
     status_msg: String,
+    clipboard: Clipboard,
 }
 
 struct Config {
@@ -55,6 +57,8 @@ impl Default for App {
     fn default() -> Self {
         let (sender, receiver) = channel();
 
+        let clipboard = Clipboard::new().expect("ERROR: system clipboard not found");
+
         let path = match dirs::audio_dir() {
             Some(path) => path,
             None => {
@@ -72,6 +76,7 @@ impl Default for App {
             status_msg: String::new(),
             sender,
             receiver,
+            clipboard,
         }
     }
 }
@@ -83,8 +88,17 @@ impl eframe::App for App {
             ui.add_space(10.0);
             ui.horizontal(|ui| {
                 let name_label = ui.label("link: ");
-                ui.text_edit_singleline(&mut self.link)
+                let input_line = ui
+                    .text_edit_singleline(&mut self.link) // paste text here
                     .labelled_by(name_label.id);
+                input_line.context_menu(|ui| {
+                    if ui.button("Paste").clicked() {
+                        if let Ok(stuff) = self.clipboard.get_text() {
+                            self.link = stuff.clone();
+                        }
+                        ui.close();
+                    }
+                })
             });
 
             ui.add_space(10.0);
@@ -121,7 +135,8 @@ impl eframe::App for App {
                         self.show_info = false;
                     }
                     Ok(code) => {
-                        self.status_msg = format!("ERROR: download failed! exit code: {}", code);
+                        self.status_msg =
+                            format!("ERROR: download may have failed! exit code: {}", code);
                         self.show_info = false;
                     }
                     Err(TryRecvError::Empty) => {}
