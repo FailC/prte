@@ -32,6 +32,7 @@ struct App {
     sender: Sender<i32>,
     receiver: Receiver<i32>,
     status_msg: String,
+    pressed_enter: bool,
     clipboard: Clipboard,
 }
 
@@ -72,6 +73,7 @@ impl Default for App {
             is_mp3: true,
             playlist: false,
             show_info: false,
+            pressed_enter: false,
             path,
             status_msg: String::new(),
             sender,
@@ -84,17 +86,19 @@ impl Default for App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
-            ui.heading("PRTE v0.3");
+            ui.heading("PRTE v0.4");
             ui.add_space(10.0);
             ui.horizontal(|ui| {
                 let name_label = ui.label("link: ");
                 let input_line = ui
                     .text_edit_singleline(&mut self.link) // paste text here
                     .labelled_by(name_label.id);
+                self.pressed_enter =
+                    input_line.lost_focus() && ui.input(|x| x.key_pressed(egui::Key::Enter));
                 input_line.context_menu(|ui| {
                     if ui.button("Paste").clicked() {
-                        if let Ok(stuff) = self.clipboard.get_text() {
-                            self.link = stuff.clone();
+                        if let Ok(clipboard_text) = self.clipboard.get_text() {
+                            self.link = clipboard_text.clone();
                         }
                         ui.close();
                     }
@@ -113,7 +117,7 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.add_space(ui.available_width() / 2.0 - 40.0);
 
-                if ui.button("download").clicked() {
+                if ui.button("download").clicked() || self.pressed_enter {
                     self.status_msg = "downloading...".to_string();
                     self.show_info = true;
 
