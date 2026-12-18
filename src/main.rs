@@ -3,8 +3,6 @@
 // #![allow(dead_code)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release, doesnt really work
 
-extern crate dirs;
-
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::mpsc::Sender;
@@ -13,6 +11,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::thread::{self};
 
 use arboard::Clipboard;
+use dirs;
 use eframe::egui;
 
 fn main() -> eframe::Result {
