@@ -1,7 +1,7 @@
 // #![allow(unused_imports)]
 // #![allow(unused_variables)]
 // #![allow(dead_code)]
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release, doesnt really work
+#![windows_subsystem = "console"]
 
 use std::path::PathBuf;
 use std::process::Command;
