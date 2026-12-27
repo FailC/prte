@@ -27,18 +27,20 @@ struct App {
     is_mp3: bool,
     playlist: bool,
     show_info: bool,
+    pressed_enter: bool,
+    try_thumbnail: bool,
     path: PathBuf,
     sender: Sender<i32>,
     receiver: Receiver<i32>,
     status_msg: String,
-    pressed_enter: bool,
-    clipboard: Clipboard,
+    clipboard: Clipboard
 }
 
 struct Config {
     link: String,
     is_mp3: bool,
     playlist: bool,
+    try_thumbnail: bool,
     path: PathBuf,
 }
 
@@ -49,6 +51,7 @@ impl Config {
             is_mp3: true,
             playlist: false,
             path: PathBuf::new(),
+            try_thumbnail: false,
         }
     }
 }
@@ -73,6 +76,7 @@ impl Default for App {
             playlist: false,
             show_info: false,
             pressed_enter: false,
+            try_thumbnail: false,
             path,
             status_msg: String::new(),
             sender,
@@ -110,6 +114,7 @@ impl eframe::App for App {
 
             ui.checkbox(&mut self.is_mp3, "only audio");
             ui.checkbox(&mut self.playlist, "playlist");
+            ui.checkbox(&mut self.try_thumbnail, "embed thumbnail");
 
             ui.add_space(10.0);
 
@@ -124,6 +129,7 @@ impl eframe::App for App {
                     config.is_mp3 = self.is_mp3;
                     config.playlist = self.playlist;
                     config.path = self.path.clone();
+                    config.try_thumbnail = self.try_thumbnail.clone();
 
                     download(config, self.sender.clone(), ui.ctx().clone());
                 }
@@ -168,24 +174,29 @@ fn download(config: Config, sender: Sender<i32>, ctx: egui::Context) {
         // simulate
         // yt_dlp.arg("-s");
 
+        // verbose output
+        // yt_dlp.arg("-v");
+
         if config.is_mp3 {
             // extract audio needs ffmpeg installed
             yt_dlp.arg("-x");
             yt_dlp.arg("--audio-format");
             yt_dlp.arg("mp3");
-            // yt_dlp.arg("-t");
-            // yt_dlp.arg("mp3");
-            // yt_dlp.arg("--audio-quality");
-            // yt_dlp.arg("0");
         } else {
             yt_dlp.arg("-t");
             yt_dlp.arg("mp4");
         }
+ 
+        if config.try_thumbnail {
+            yt_dlp.arg("--embed-thumbnail");
+            yt_dlp.arg("--embed-metadata");
+        }
+
         if !config.playlist {
             yt_dlp.arg("--no-playlist");
         }
         // run the actual command
-        let status = yt_dlp.status().expect("can't find yt-dlp executable");
+        let status = yt_dlp.status().expect("ERROR: can't find yt-dlp executable");
 
         let code = status.code().unwrap_or(-1);
         sender.send(code).ok();
