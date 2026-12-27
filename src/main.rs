@@ -15,6 +15,7 @@ use dirs;
 use eframe::egui;
 
 fn main() -> eframe::Result {
+    println!("prte v0.6");
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([320.0, 240.0]),
         ..Default::default()
@@ -51,7 +52,7 @@ impl Config {
             is_mp3: true,
             playlist: false,
             path: PathBuf::new(),
-            try_thumbnail: false,
+            try_thumbnail: true,
         }
     }
 }
@@ -76,7 +77,7 @@ impl Default for App {
             playlist: false,
             show_info: false,
             pressed_enter: false,
-            try_thumbnail: false,
+            try_thumbnail: true,
             path,
             status_msg: String::new(),
             sender,
@@ -89,7 +90,7 @@ impl Default for App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
-            ui.heading("PRTE v0.4");
+            ui.heading("PRTE v0.6");
             ui.add_space(10.0);
             ui.horizontal(|ui| {
                 let name_label = ui.label("link: ");
@@ -113,8 +114,8 @@ impl eframe::App for App {
             let mut config = Config::new();
 
             ui.checkbox(&mut self.is_mp3, "only audio");
-            ui.checkbox(&mut self.playlist, "playlist");
             ui.checkbox(&mut self.try_thumbnail, "embed thumbnail");
+            ui.checkbox(&mut self.playlist, "playlist");
 
             ui.add_space(10.0);
 
